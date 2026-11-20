@@ -1,0 +1,53 @@
+name: defender_exclusions-bof
+authors:
+  - name: EspressoCake
+    handle: '@EspressoCake'
+    link: https://github.com/EspressoCake/Defender_Exclusions-BOF
+  - name: BC Security
+description: |
+  Beacon Object File (BOF) that enumerates Microsoft Defender exclusions by
+  querying the MSFT_MpPreference WMI class under ROOT\Microsoft\Windows\Defender.
+  Select which exclusion list to dump via EnumerationOption: path for folder/path
+  exclusions, process for process exclusions, and extension for file-extension
+  exclusions. Useful for identifying known-safe locations to stage payloads or
+  processes that Defender will not scan. Read-only situational-awareness
+  enumeration that runs in-process and requires an elevated (administrator)
+  context.
+software: ''
+tactics: [TA0007]
+techniques: [T1518.001]
+background: false
+output_extension:
+needs_admin: true
+opsec_safe: true
+language: bof
+min_language_version: ''
+comments:
+  - https://github.com/EspressoCake/Defender_Exclusions-BOF
+options:
+  - name: Architecture
+    description: Architecture of the beacon_funcs.o to generate with (x64 or x86).
+    required: true
+    value: x64
+    strict: true
+    suggested_values:
+      - x64
+      - x86
+  - name: EnumerationOption
+    description: Which Defender exclusion list to enumerate.
+    required: true
+    value: path
+    strict: true
+    suggested_values:
+      - path
+      - process
+      - extension
+bof:
+  x86: bof/situational_awareness/defender_exclusions-bof/cEnumerateDefender.x86.o
+  x64: bof/situational_awareness/defender_exclusions-bof/cEnumerateDefender.x64.o
+  entry_point: 'go'
+  format_string: 'i'
+script_path: ''
+script_end: ''
+advanced:
+  custom_generate: true

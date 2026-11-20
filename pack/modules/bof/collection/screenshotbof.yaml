@@ -1,0 +1,79 @@
+name: screenshotbof
+authors:
+  - name: CodeX
+    handle: '@codex_tf2'
+    link: https://github.com/EspressoCake/ScreenshotBOF
+  - name: BC Security
+description: |
+  Beacon Object File (BOF) that captures a screenshot of the target desktop
+  without spawning a sacrificial process. Uses GDI+ in-process to capture the
+  screen or a specific window (by PID), encode the result as JPEG, and return
+  it through one of three delivery modes. Configurable quality (0-100),
+  scale factor (1-1000 percent), grayscale mode, and SaveMethod: disk (write
+  to Filename on target), download (return to the operator as a file over the
+  beacon), or screenshot (return as a screenshot blob — session-aware).
+software: ''
+tactics: [TA0009]
+techniques: [T1113]
+background: false
+output_extension:
+needs_admin: false
+opsec_safe: true
+language: bof
+min_language_version: ''
+comments:
+  - https://github.com/EspressoCake/ScreenshotBOF
+options:
+  - name: Architecture
+    description: Architecture of the beacon_funcs.o to generate with (x64 or x86).
+    required: true
+    value: x64
+    strict: true
+    suggested_values:
+      - x64
+      - x86
+  - name: Filename
+    description: Output filename for the screenshot (ASCII).
+    required: true
+    value: 'screenshot.jpg'
+  - name: SaveMethod
+    description: >-
+      Where to send the screenshot — disk writes it to Filename on the target;
+      download returns it over the beacon as a file; screenshot returns it as a
+      screenshot blob (session-aware).
+    required: true
+    value: download
+    strict: true
+    suggested_values:
+      - disk
+      - download
+      - screenshot
+  - name: Pid
+    description: >-
+      PID of the process whose window should be captured. Use 0 to capture the full
+      desktop (all monitors).
+    required: true
+    value: '0'
+  - name: Grayscale
+    description: Capture in grayscale instead of full colour.
+    required: true
+    value: false
+  - name: Quality
+    description: JPEG quality (0-100). Higher values produce larger output.
+    required: true
+    value: '80'
+  - name: Scale
+    description: >-
+      Scale percentage (1-1000). 100 = original size; lower values reduce bandwidth
+      at the cost of resolution.
+    required: true
+    value: '100'
+bof:
+  x86: bof/collection/screenshotbof/ScreenshotBOF.x86.o
+  x64: bof/collection/screenshotbof/ScreenshotBOF.x64.o
+  entry_point: 'go'
+  format_string: 'biiiii'
+script_path: ''
+script_end: ''
+advanced:
+  custom_generate: true

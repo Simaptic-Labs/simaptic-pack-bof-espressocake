@@ -1,0 +1,11 @@
+NOTICE for src/cidentifyservicedependencies_bof/
+
+The upstream repository does not include a LICENSE file. The vendored
+copy is redistributed here with attribution as part of an Empire
+module pack. EspressoCake confirmed redistribution in
+BC-SECURITY/Empire-Sponsors PR #1511.
+
+- Upstream: https://github.com/EspressoCake/cIdentifyServiceDependencies_BOF
+- Commit: 16508e091e93f0eddf20b426ab895112a7cd188c
+- Path: src/
+- Author: EspressoCake
