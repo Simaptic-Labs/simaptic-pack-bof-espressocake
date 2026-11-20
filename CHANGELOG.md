@@ -5,4 +5,20 @@ All notable changes to `empire-pack-bof-espressocake` are documented here, in th
 [semver](https://semver.org): patch for a module fix, minor for a new module or
 option, major for a removed or renamed module or a removed option.
 
+## [1.0.0]
+
+### Added
+
+- Initial release: six EspressoCake BOFs, ported from Empire-Sponsors PR #1511
+  (which never merged into Empire core on v8 because core no longer ships
+  modules).
+  - `bof_collection_screenshotbof`
+  - `bof_management_defender_exclusions_creator_bof`
+  - `bof_privesc_toggle_token_privileges_bof`
+  - `bof_situational_awareness_cidentifyservicedependencies_bof`
+  - `bof_situational_awareness_defender_exclusions_bof`
+  - `bof_situational_awareness_readremoteprocesscommandline_bof`
+- Depends on the `csharp-core` pack (`>=1.1.0`), which ships the RunCOFF loader
+  the .NET agent runs BOF tasks through.
+
 ## [Unreleased]
