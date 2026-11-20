@@ -1,5 +1,13 @@
-# Upstream provenance for vendored sources.
+# Upstream provenance for vendored sources under src/.
 # Each entry records the upstream repo, the commit the vendored copy matches,
-# the subdirectory in upstream, the license, and files that differ (empty = exact match).
+# the subdirectory in upstream, and files that differ (empty = exact match).
+# See README.md for the generated "Sources and licenses" table.
 
-sources: {}
+sources:
+  toggle_token_privileges_bof:
+    repo: https://github.com/EspressoCake/Toggle_Token_Privileges_BOF
+    commit: 6b1a3654e87e92a01e4eae297e530b60cedf4c32
+    path: src
+    license: none
+    author: Justin Lucas (@the_bit_diddler), Brad Campbell (@hackersoup); packaged by EspressoCake
+    differs: []

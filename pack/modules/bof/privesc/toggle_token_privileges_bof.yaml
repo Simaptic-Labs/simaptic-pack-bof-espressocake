@@ -1,0 +1,50 @@
+name: toggle_token_privileges_bof
+authors:
+  - name: EspressoCake
+    handle: '@EspressoCake'
+    link: https://github.com/EspressoCake/Toggle_Token_Privileges_BOF
+  - name: BC Security
+description: |
+  Beacon Object File (BOF) that adds or removes a Windows token privilege
+  (specified by numeric index 1-36) on the current process using direct
+  syscalls (NtOpenProcessToken / NtAdjustPrivilegesToken) — bypassing
+  user-mode hooks on AdjustTokenPrivileges. Choose Action=enable to grant
+  the privilege or Action=disable to revoke it. Requires an elevated
+  (administrator) beacon context. x64 only.
+software: ''
+tactics: [TA0004]
+techniques: [T1134]
+background: false
+output_extension:
+needs_admin: true
+opsec_safe: true
+language: bof
+min_language_version: ''
+comments:
+  - https://github.com/EspressoCake/Toggle_Token_Privileges_BOF
+options:
+  - name: Action
+    description: >-
+      Token privilege operation — enable to add the privilege, disable to remove
+      it.
+    required: true
+    value: enable
+    strict: true
+    suggested_values:
+      - enable
+      - disable
+  - name: PrivilegeIndex
+    description: >-
+      Numeric index of the privilege to toggle (1-36). See module comments for the
+      full mapping. Common values: 20=SeDebug, 29=SeImpersonate, 17=SeBackup.
+    required: true
+    value: '20'
+bof:
+  x86: ''
+  x64: bof/privesc/toggle_token_privileges_bof/toggle_privileges_bof.x64.o
+  entry_point: ''
+  format_string: ''
+script_path: ''
+script_end: ''
+advanced:
+  custom_generate: true

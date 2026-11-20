@@ -20,4 +20,7 @@ Every vendored source under `src/<tool>/` is pinned to an upstream commit in
 [`UPSTREAM.yaml`](UPSTREAM.yaml). CI rebuilds each module from that pinned source.
 
 <!-- sources:start -->
+| Source | Upstream | Commit | License |
+|---|---|---|---|
+| `src/toggle_token_privileges_bof` | [EspressoCake/Toggle_Token_Privileges_BOF](https://github.com/EspressoCake/Toggle_Token_Privileges_BOF) | [`6b1a365`](https://github.com/EspressoCake/Toggle_Token_Privileges_BOF/tree/6b1a3654e87e92a01e4eae297e530b60cedf4c32) | none |
 <!-- sources:end -->
