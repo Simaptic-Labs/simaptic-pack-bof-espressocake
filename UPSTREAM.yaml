@@ -11,3 +11,11 @@ sources:
     license: none
     author: Justin Lucas (@the_bit_diddler), Brad Campbell (@hackersoup); packaged by EspressoCake
     differs: []
+
+  screenshotbof:
+    repo: https://github.com/EspressoCake/ScreenshotBOF
+    commit: 4042b77df8cf7ae58502f0d4daeb413a6062a16d
+    path: ""
+    license: MIT
+    author: CodeX (@codex_tf2)
+    differs: []
