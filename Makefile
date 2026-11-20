@@ -5,6 +5,7 @@
 #   toggle_token_privileges_bof       — https://github.com/EspressoCake/Toggle_Token_Privileges_BOF
 #   screenshotbof                     — https://github.com/EspressoCake/ScreenshotBOF (MIT)
 #   defender_exclusions-bof           — https://github.com/EspressoCake/Defender_Exclusions-BOF
+#   defender_exclusions-bof           — https://github.com/EspressoCake/Defender_Exclusions-BOF
 #   defender_exclusions_creator_bof   — https://github.com/EspressoCake/Defender-Exclusions-Creator-BOF
 #   readremoteprocesscommandline_bof  — https://github.com/EspressoCake/ReadRemoteProcessCommandline_BOF
 #   cidentifyservicedependencies_bof  — https://github.com/EspressoCake/cIdentifyServiceDependencies_BOF
@@ -15,9 +16,9 @@ CC_x64 := x86_64-w64-mingw32-gcc
 CC_x86 := i686-w64-mingw32-gcc
 OUTBASE := pack/module_source/bof
 
-.PHONY: all clean list toggle_token_privileges_bof screenshotbof
+.PHONY: all clean list toggle_token_privileges_bof screenshotbof defender_exclusions-bof
 
-all: toggle_token_privileges_bof screenshotbof
+all: toggle_token_privileges_bof screenshotbof defender_exclusions-bof
 	@echo "Done. All EspressoCake BOFs built."
 
 # --- EspressoCake/Toggle_Token_Privileges_BOF ---
@@ -35,6 +36,17 @@ screenshotbof:
 		-Os -c src/screenshotbof/entry.cpp -DBOF
 	$(CC_x86) -o $(OUTBASE)/collection/screenshotbof/ScreenshotBOF.x86.o \
 		-Os -c src/screenshotbof/entry.cpp -DBOF
+
+# --- EspressoCake/Defender_Exclusions-BOF ---
+defender_exclusions-bof:
+	@echo "Building defender_exclusions-bof"
+	@mkdir -p $(OUTBASE)/situational_awareness/defender_exclusions-bof
+	$(CC_x64) -Wno-unused-variable -Wno-write-strings \
+		-o $(OUTBASE)/situational_awareness/defender_exclusions-bof/cEnumerateDefender.x64.o \
+		-c src/defender_exclusions-bof/cEnumerateDefender.cpp -masm=intel
+	$(CC_x86) -Wno-unused-variable -Wno-write-strings \
+		-o $(OUTBASE)/situational_awareness/defender_exclusions-bof/cEnumerateDefender.x86.o \
+		-c src/defender_exclusions-bof/cEnumerateDefender.cpp -masm=intel
 
 clean:
 	find $(OUTBASE) -name '*.o' -delete

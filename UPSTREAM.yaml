@@ -19,3 +19,11 @@ sources:
     license: MIT
     author: CodeX (@codex_tf2)
     differs: []
+
+  defender_exclusions-bof:
+    repo: https://github.com/EspressoCake/Defender_Exclusions-BOF
+    commit: 61a7132fa7dfc108f6a96fd73214a990c0c3b368
+    path: src
+    license: none
+    author: EspressoCake
+    differs: []
