@@ -43,3 +43,11 @@ sources:
     license: none
     author: EspressoCake
     differs: []
+
+  cidentifyservicedependencies_bof:
+    repo: https://github.com/EspressoCake/cIdentifyServiceDependencies_BOF
+    commit: 16508e091e93f0eddf20b426ab895112a7cd188c
+    path: src
+    license: none
+    author: EspressoCake
+    differs: []

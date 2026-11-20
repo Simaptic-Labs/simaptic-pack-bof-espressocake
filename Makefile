@@ -15,9 +15,9 @@ CC_x64 := x86_64-w64-mingw32-gcc
 CC_x86 := i686-w64-mingw32-gcc
 OUTBASE := pack/module_source/bof
 
-.PHONY: all clean list toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof
+.PHONY: all clean list toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof cidentifyservicedependencies_bof
 
-all: toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof
+all: toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof cidentifyservicedependencies_bof
 	@echo "Done. All EspressoCake BOFs built."
 
 # --- EspressoCake/Toggle_Token_Privileges_BOF ---
@@ -65,6 +65,17 @@ readremoteprocesscommandline_bof:
 	$(CC_x64) -Wno-unused-variable -Wno-int-to-pointer-cast \
 		-o $(OUTBASE)/situational_awareness/readremoteprocesscommandline_bof/remote_process_commandline.x64.o \
 		-c src/readremoteprocesscommandline_bof/remote_process_commandline.c -masm=intel
+
+# --- EspressoCake/cIdentifyServiceDependencies_BOF ---
+cidentifyservicedependencies_bof:
+	@echo "Building cidentifyservicedependencies_bof"
+	@mkdir -p $(OUTBASE)/situational_awareness/cidentifyservicedependencies_bof
+	$(CC_x64) -Wno-unused-variable -Wno-write-strings \
+		-o $(OUTBASE)/situational_awareness/cidentifyservicedependencies_bof/cIdentifyServiceDependencies.x64.o \
+		-c src/cidentifyservicedependencies_bof/main.cpp -masm=intel
+	$(CC_x86) -Wno-unused-variable -Wno-write-strings \
+		-o $(OUTBASE)/situational_awareness/cidentifyservicedependencies_bof/cIdentifyServiceDependencies.x86.o \
+		-c src/cidentifyservicedependencies_bof/main.cpp -masm=intel
 
 clean:
 	find $(OUTBASE) -name '*.o' -delete
