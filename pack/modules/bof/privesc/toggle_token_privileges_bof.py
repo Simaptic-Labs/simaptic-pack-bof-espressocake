@@ -1,5 +1,6 @@
 import base64
 
+from empire.server.core.exceptions import ModuleValidationException
 from empire.server.core.module_context import ModuleContext
 from empire.server.core.module_models import ModuleResult
 from empire.server.utils.bof_packer import Packer
@@ -11,6 +12,8 @@ class Module:
 
         action = context.params.get("Action", "enable").strip().lower()
         privilege_index = int(context.params.get("PrivilegeIndex", "20") or "20")
+        if not 1 <= privilege_index <= 36:
+            raise ModuleValidationException(f"PrivilegeIndex must be 1-36, got {privilege_index}")
 
         entry_point = "enable" if action == "enable" else "disable"
 

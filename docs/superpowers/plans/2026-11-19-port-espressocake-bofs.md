@@ -132,9 +132,9 @@ git commit -m "port(privesc): toggle_token_privileges_bof — vendored src, v8 M
 
 **Interfaces:**
 - Consumes: Task 1's `Makefile` (variables, `.PHONY`, `all:` list — append `screenshotbof`), `UPSTREAM.yaml` (add entry), `README.md` sources table (add row), and the generator pattern (`generate(context: ModuleContext) -> ModuleResult`).
-- Produces: pattern for dual-arch builds (both `$(CC_x64)` and `$(CC_x86)` targets) and for packing a wide-string (`Z`) plus integers (`iiiii`).
+- Produces: pattern for dual-arch builds (both `$(CC_x64)` and `$(CC_x86)` targets) and for packing raw bytes (`b`) plus integers (`iiiii`).
 
-Upstream: `https://github.com/EspressoCake/ScreenshotBOF` — x86+x64, MIT per the briefing (confirm during vendoring). Options: `Architecture`, `Filename`, `SaveMethod`, `Pid`, `Grayscale`, `Quality`, `Scale`. format_string `Ziiiii`. Named enums: `SaveMethod` (`download`→0, `disk`→1), `Grayscale` boolean → int 0/1.
+Upstream: `https://github.com/EspressoCake/ScreenshotBOF` — x86+x64, MIT per the briefing (confirm during vendoring). Options: `Architecture`, `Filename`, `SaveMethod`, `Pid`, `Grayscale`, `Quality`, `Scale`. format_string `biiiii`. Named enums: `SaveMethod` (`disk`→0, `download`→1, `screenshot`→2), `Grayscale` boolean → int 0/1.
 
 - [ ] **Step 1: Resolve commit pin and vendor.** Clone upstream, note the current `HEAD` SHA for pinning. Copy `.c`/`.h`/`beacon.h` into `src/screenshotbof/`. Copy the upstream `LICENSE` (MIT) into `src/screenshotbof/LICENSE` verbatim.
 
