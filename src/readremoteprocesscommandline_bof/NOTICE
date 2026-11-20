@@ -1,0 +1,11 @@
+NOTICE for src/readremoteprocesscommandline_bof/
+
+The upstream repository does not include a LICENSE file. The vendored
+copy is redistributed here with attribution as part of an Empire
+module pack. EspressoCake confirmed redistribution in
+BC-SECURITY/Empire-Sponsors PR #1511.
+
+- Upstream: https://github.com/EspressoCake/ReadRemoteProcessCommandline_BOF
+- Commit: 2247465b8a074e68034ecad8a56665e3547babda
+- Path: src/
+- Author: EspressoCake

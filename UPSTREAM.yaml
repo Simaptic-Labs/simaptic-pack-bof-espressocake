@@ -35,3 +35,11 @@ sources:
     license: none
     author: EspressoCake
     differs: []
+
+  readremoteprocesscommandline_bof:
+    repo: https://github.com/EspressoCake/ReadRemoteProcessCommandline_BOF
+    commit: 2247465b8a074e68034ecad8a56665e3547babda
+    path: src
+    license: none
+    author: EspressoCake
+    differs: []

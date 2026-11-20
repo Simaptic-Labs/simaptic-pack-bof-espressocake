@@ -6,7 +6,7 @@
 #   screenshotbof                     — https://github.com/EspressoCake/ScreenshotBOF (MIT)
 #   defender_exclusions-bof           — https://github.com/EspressoCake/Defender_Exclusions-BOF
 #   defender_exclusions_creator_bof   — https://github.com/EspressoCake/Defender-Exclusions-Creator-BOF
-#   readremoteprocesscommandline_bof  — https://github.com/EspressoCake/ReadRemoteProcessCommandline_BOF
+#   readremoteprocesscommandline_bof  — https://github.com/EspressoCake/ReadRemoteProcessCommandline_BOF (x64 only)
 #   cidentifyservicedependencies_bof  — https://github.com/EspressoCake/cIdentifyServiceDependencies_BOF
 #
 # Each tool has its own upstream conventions; per-tool targets reproduce them.
@@ -15,9 +15,9 @@ CC_x64 := x86_64-w64-mingw32-gcc
 CC_x86 := i686-w64-mingw32-gcc
 OUTBASE := pack/module_source/bof
 
-.PHONY: all clean list toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof
+.PHONY: all clean list toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof
 
-all: toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof
+all: toggle_token_privileges_bof screenshotbof defender_exclusions-bof defender_exclusions_creator_bof readremoteprocesscommandline_bof
 	@echo "Done. All EspressoCake BOFs built."
 
 # --- EspressoCake/Toggle_Token_Privileges_BOF ---
@@ -57,6 +57,14 @@ defender_exclusions_creator_bof:
 	$(CC_x86) -Wno-unused-variable -Wno-write-strings -Wno-conversion-null \
 		-o $(OUTBASE)/management/defender_exclusions_creator_bof/cGenerateDefenderExclusion.x86.o \
 		-c src/defender_exclusions_creator_bof/cGenerateDefenderExclusion.cpp -masm=intel
+
+# --- EspressoCake/ReadRemoteProcessCommandline_BOF ---
+readremoteprocesscommandline_bof:
+	@echo "Building readremoteprocesscommandline_bof"
+	@mkdir -p $(OUTBASE)/situational_awareness/readremoteprocesscommandline_bof
+	$(CC_x64) -Wno-unused-variable -Wno-int-to-pointer-cast \
+		-o $(OUTBASE)/situational_awareness/readremoteprocesscommandline_bof/remote_process_commandline.x64.o \
+		-c src/readremoteprocesscommandline_bof/remote_process_commandline.c -masm=intel
 
 clean:
 	find $(OUTBASE) -name '*.o' -delete
