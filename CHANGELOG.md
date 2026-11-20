@@ -5,6 +5,8 @@ All notable changes to `empire-pack-bof-espressocake` are documented here, in th
 [semver](https://semver.org): patch for a module fix, minor for a new module or
 option, major for a removed or renamed module or a removed option.
 
+## [Unreleased]
+
 ## [1.0.0]
 
 ### Added
@@ -20,5 +22,3 @@ option, major for a removed or renamed module or a removed option.
   - `bof_situational_awareness_readremoteprocesscommandline_bof`
 - Depends on the `csharp-core` pack (`>=1.1.0`), which ships the RunCOFF loader
   the .NET agent runs BOF tasks through.
-
-## [Unreleased]

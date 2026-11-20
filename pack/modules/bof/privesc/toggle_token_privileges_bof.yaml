@@ -42,8 +42,8 @@ options:
 bof:
   x86: ''
   x64: bof/privesc/toggle_token_privileges_bof/toggle_privileges_bof.x64.o
-  entry_point: ''
-  format_string: ''
+  entry_point: enable
+  format_string: i
 script_path: ''
 script_end: ''
 advanced:
