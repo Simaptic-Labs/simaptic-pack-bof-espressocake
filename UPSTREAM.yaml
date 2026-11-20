@@ -27,3 +27,11 @@ sources:
     license: none
     author: EspressoCake
     differs: []
+
+  defender_exclusions_creator_bof:
+    repo: https://github.com/EspressoCake/Defender-Exclusions-Creator-BOF
+    commit: aa3226765965d7b58516e9130fb22bf8dd89dee5
+    path: src
+    license: none
+    author: EspressoCake
+    differs: []
