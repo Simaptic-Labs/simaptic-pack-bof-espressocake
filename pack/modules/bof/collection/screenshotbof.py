@@ -25,9 +25,8 @@ class Module:
         scale = int(context.params.get("Scale", "100") or "100")
 
         # Disk mode hands Filename to CreateFileA unchanged, so a relative name
-        # resolves against the agent process's working directory, which is
-        # often unwritable (e.g. C:\Windows\System32) and fails as a bare
-        # "Failed to save JPEG".
+        # resolves against the agent process's working directory, which may not
+        # be writable; the BOF then reports only a bare "Failed to save JPEG".
         if save_method == "disk" and not ntpath.isabs(filename):
             raise ModuleValidationException(
                 "SaveMethod disk needs an absolute Windows path for Filename "
