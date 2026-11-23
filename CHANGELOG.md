@@ -7,6 +7,12 @@ option, major for a removed or renamed module or a removed option.
 
 ## [Unreleased]
 
+## [1.0.1]
+
+### Fixed
+
+- `bof_collection_screenshotbof`: `SaveMethod` disk now rejects a `Filename` that is not an absolute Windows path. The BOF passes it to `CreateFileA` unchanged, so a relative name resolved against the agent's working directory and failed as a bare "Failed to save JPEG". The `Filename` and `SaveMethod` descriptions say so, and note that download/screenshot need csharp-core 1.2.0 or later plus an Empire server that saves BOF file frames.
+
 ## [1.0.0]
 
 ### Added

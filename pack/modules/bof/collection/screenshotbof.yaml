@@ -33,14 +33,18 @@ options:
       - x64
       - x86
   - name: Filename
-    description: Output filename for the screenshot (ASCII).
+    description: >-
+      Output filename for the screenshot (ASCII). For SaveMethod disk this must
+      be an absolute Windows path (e.g. C:\Users\Public\screenshot.jpg); a
+      relative name would land in the agent's working directory.
     required: true
     value: 'screenshot.jpg'
   - name: SaveMethod
     description: >-
       Where to send the screenshot — disk writes it to Filename on the target;
       download returns it over the beacon as a file; screenshot returns it as a
-      screenshot blob (session-aware).
+      screenshot blob (session-aware). download and screenshot need csharp-core
+      1.2.0 or later and an Empire server that saves BOF file frames.
     required: true
     value: download
     strict: true
