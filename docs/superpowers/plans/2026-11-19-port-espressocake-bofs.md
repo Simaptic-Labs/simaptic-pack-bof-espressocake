@@ -1,14 +1,14 @@
-# Port EspressoCake BOFs into empire-pack-bof-espressocake — Implementation Plan
+# Port EspressoCake BOFs into simaptic-pack-bof-espressocake — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Port six EspressoCake BOFs from Empire-Sponsors PR #1511 into this empty pack so it can cut a `1.0.0` release — building every `.o` from pinned upstream source, rewriting each module generator to the v8 `ModuleContext` API, and passing `make` plus `empire-pack-ci/ci/run_all.py`.
+**Goal:** Port six EspressoCake BOFs from simaptic-ce PR #1511 into this empty pack so it can cut a `1.0.0` release — building every `.o` from pinned upstream source, rewriting each module generator to the v8 `ModuleContext` API, and passing `make` plus `simaptic-pack-ci/ci/run_all.py`.
 
 **Architecture:** One upstream per BOF cloned at a pinned commit into `src/<tool>/`, each with a vendored `beacon.h` and a `LICENSE` or `NOTICE`. A single root `Makefile` builds `.o` outputs under `pack/module_source/bof/<category>/<name>/` (gitignored). Each module ships a `pack/modules/bof/<category>/<name>.yaml` and — when it needs a custom entry point, named-enum translation, or non-default arg packing — a paired `.py` generator that uses `ModuleContext.read_source_bytes()` + `empire.server.utils.bof_packer.Packer` and returns a `ModuleResult`. `pack/plugin.yaml` depends on `csharp-core >=1.1.0` (the pack that ships RunCOFF, which Empire's `.NET` agents need to run BOF tasks).
 
 **Tech Stack:** MinGW-w64 (`x86_64-w64-mingw32-gcc`, `i686-w64-mingw32-gcc`), Empire v8 plugin API (`ModuleContext`, `ModuleResult`, `empire.server.utils.bof_packer.Packer`), make, Python 3 (for CI scripts).
 
-**Spec:** The user's briefing at the top of this conversation (the port scope table mapping six modules to upstream repos and Empire-Sponsors issues #1451–#1456, plus the "Common instructions" rules 1–7) and PR branch `origin/feat/espressocake-bof-bundle` on `/home/dredg/Empire-Sponsors` for the as-shipped v7 module code the port replaces.
+**Spec:** The user's briefing at the top of this conversation (the port scope table mapping six modules to upstream repos and simaptic-ce issues #1451–#1456, plus the "Common instructions" rules 1–7) and PR branch `origin/feat/espressocake-bof-bundle` on `/home/dredg/simaptic-ce` for the as-shipped v7 module code the port replaces.
 
 ## Global Constraints
 
@@ -21,14 +21,14 @@
 - **No v7 shims:** PR branch's generators call `main_menu.modulesv2.module_source_path / module.bof.x64` and use positional `generate(main_menu, module, params, ...)` — rewrite, do not port.
 - **Module id format:** `bof_<category>_<name>`. Hyphens in YAML names collapse to underscores in the id: `defender_exclusions-bof.yaml` → `bof_situational_awareness_defender_exclusions_bof`. Follow PR filenames.
 - **Dependency pin:** `pack/plugin.yaml` must declare `csharp-core >=1.1.0` (RunCOFF ships there; without it Empire refuses to serve BOF tasks on .NET agents).
-- **CI empire-pack-ci pin stays at** `e5d088e947ce4c37712e5463015991bbce67b5dc` and matches `shared-sources.lock` `empire_pack_ci:`. Do not bump.
+- **CI simaptic-pack-ci pin stays at** `e5d088e947ce4c37712e5463015991bbce67b5dc` and matches `shared-sources.lock` `empire_pack_ci:`. Do not bump.
 - **Release version:** bump `pack/plugin.yaml` version from `0.0.0` to `1.0.0` and add a `## [1.0.0]` section to `CHANGELOG.md` listing the ported modules.
 - **shared-sources.lock roots:** list the module roots this pack owns — `bof/collection`, `bof/management`, `bof/privesc`, `bof/situational_awareness`. `files:` stays `{}` (no files shared with other packs).
 
 ## Review Focus
 
 - **beacon.h ABI mismatch between vendored source and Empire's RunCOFF loader.** A BOF compiled against a different `beacon.h` layout than the agent-side loader expects will crash on `BeaconDataParse` or return empty args. Vendor the beacon.h EspressoCake upstream ships (or when absent, copy bof-management's `src/injectAmsiBypass/beacon.h`, which matches the Cobalt Strike 4.1 BOF ABI the Empire RunCOFF loader targets). A quick diff of the chosen `beacon.h` against bof-management's copy catches a silent ABI drift.
-- **Hyphen-in-name module id resolution at validate time.** `defender_exclusions-bof.yaml` must load; Empire's id normalization lowercases and converts `/` and `-` to `_`, producing `bof_situational_awareness_defender_exclusions_bof` (the id the Empire-Sponsors test suite expects). `ci/validate.py` calling `ps-empire plugin validate` fails if the module can't be loaded — pins this.
+- **Hyphen-in-name module id resolution at validate time.** `defender_exclusions-bof.yaml` must load; Empire's id normalization lowercases and converts `/` and `-` to `_`, producing `bof_situational_awareness_defender_exclusions_bof` (the id the simaptic-ce test suite expects). `ci/validate.py` calling `ps-empire plugin validate` fails if the module can't be loaded — pins this.
 - **Default BOF generator arg ordering for modules without `custom_generate`.** `generate_script_bof` iterates `params.items()` in insertion order, skipping `agent|dotnetversion|architecture|entrypoint`. For `readremoteprocesscommandline_bof` (format `i`) and `cidentifyservicedependencies_bof` (format `Z`) the YAML's option order must place the single typed argument immediately after `Architecture`. Any extra option on either module silently shifts the pack layout.
 - **Module source path confinement.** `ModuleContext.source_path()` rejects absolute paths, `..`, and anything symlinking outside `module_source_dir`. Every `bof.x86`/`bof.x64` value in YAML is a relative POSIX path under `pack/module_source/`. `ci/validate.py`'s source-resolution check pins this on every module YAML.
 - **x86 build parity for the four dual-arch modules.** Four of six (`defender_exclusions-bof`, `defender_exclusions_creator_bof`, `screenshotbof`, `cidentifyservicedependencies_bof`) list an x86 object in YAML. A Makefile target that silently drops the `i686-w64-mingw32-gcc` line builds only x64 and lets the YAML point at a missing file — `ci/validate.py` would catch this since the x86 .o would not exist, but only after CI restores the uploaded artifact. For local `make`, the per-module build task asserts both `.o` files are produced.
@@ -39,10 +39,10 @@
 
 **Files:**
 - Create: `src/toggle_token_privileges_bof/` (vendored source dir) with `LICENSE` or `NOTICE`, `beacon.h`, and the upstream `.c` files needed for the BOF.
-- Modify: `Makefile` — replace the placeholder `all:` with a per-tool target structure (sibling `empire-pack-bof-management/Makefile` is the template) and add a `toggle_token_privileges_bof` target.
+- Modify: `Makefile` — replace the placeholder `all:` with a per-tool target structure (sibling `simaptic-pack-bof-management/Makefile` is the template) and add a `toggle_token_privileges_bof` target.
 - Modify: `UPSTREAM.yaml` — replace `sources: {}` with a block keyed by src dir.
 - Modify: `.gitignore` — already ignores `pack/module_source/bof/**/*.o` and `src/**/*.o`; leave as is.
-- Modify: `README.md` — fill `<!-- sources:start -->` / `<!-- sources:end -->` table with the first row (schema matches `empire-pack-bof-management/README.md`).
+- Modify: `README.md` — fill `<!-- sources:start -->` / `<!-- sources:end -->` table with the first row (schema matches `simaptic-pack-bof-management/README.md`).
 - Create: `pack/modules/bof/privesc/toggle_token_privileges_bof.yaml`
 - Create: `pack/modules/bof/privesc/toggle_token_privileges_bof.py`
 - Built (not committed): `pack/module_source/bof/privesc/toggle_token_privileges_bof/toggle_privileges_bof.x64.o`
@@ -55,9 +55,9 @@ Upstream: `https://github.com/EspressoCake/Toggle_Token_Privileges_BOF` — x64 
 
 - [ ] **Step 1: Resolve the upstream commit pin.** Clone `https://github.com/EspressoCake/Toggle_Token_Privileges_BOF` to a scratchpad dir, `git log -1 --format=%H main` (or default branch), note the SHA.
 
-- [ ] **Step 2: Vendor the source files.** Copy every `.c`, `.h`, and `beacon.h` under upstream root (or `src/`) into `src/toggle_token_privileges_bof/`. If upstream has no `beacon.h`, copy `beacon.h` from `/home/dredg/orca/workspaces/empire-packs/packs/empire-pack-bof-management/src/injectAmsiBypass/beacon.h`. Write `src/toggle_token_privileges_bof/NOTICE` with author (`EspressoCake`), upstream URL, and the pinned commit — follow `empire-pack-bof-management/src/injectAmsiBypass/NOTICE` verbatim as the template, swapping in the new values.
+- [ ] **Step 2: Vendor the source files.** Copy every `.c`, `.h`, and `beacon.h` under upstream root (or `src/`) into `src/toggle_token_privileges_bof/`. If upstream has no `beacon.h`, copy `beacon.h` from `/home/dredg/orca/workspaces/empire-packs/packs/simaptic-pack-bof-management/src/injectAmsiBypass/beacon.h`. Write `src/toggle_token_privileges_bof/NOTICE` with author (`EspressoCake`), upstream URL, and the pinned commit — follow `simaptic-pack-bof-management/src/injectAmsiBypass/NOTICE` verbatim as the template, swapping in the new values.
 
-- [ ] **Step 3: Rewrite `Makefile`.** Replace the whole file with the per-tool-target layout from `empire-pack-bof-management/Makefile` (header comment lists upstreams; `CC_x64`/`CC_x86`/`OUTBASE` vars at top; `.PHONY: all clean list`; `all:` depends on every tool; `clean:` removes `.o` under `$(OUTBASE)`; `list:` echoes each `src/*/`). Add one target for this BOF:
+- [ ] **Step 3: Rewrite `Makefile`.** Replace the whole file with the per-tool-target layout from `simaptic-pack-bof-management/Makefile` (header comment lists upstreams; `CC_x64`/`CC_x86`/`OUTBASE` vars at top; `.PHONY: all clean list`; `all:` depends on every tool; `clean:` removes `.o` under `$(OUTBASE)`; `list:` echoes each `src/*/`). Add one target for this BOF:
 
 ```make
 toggle_token_privileges_bof:
@@ -82,7 +82,7 @@ sources:
     differs: []
 ```
 
-- [ ] **Step 5: Fill `README.md` sources table.** Between `<!-- sources:start -->` and `<!-- sources:end -->` write the header (`| Source | Upstream | Commit | License |` and separator) plus the one row for this BOF. Match `empire-pack-bof-management/README.md`'s row formatting exactly (short SHA linked to the upstream tree, license `none`).
+- [ ] **Step 5: Fill `README.md` sources table.** Between `<!-- sources:start -->` and `<!-- sources:end -->` write the header (`| Source | Upstream | Commit | License |` and separator) plus the one row for this BOF. Match `simaptic-pack-bof-management/README.md`'s row formatting exactly (short SHA linked to the upstream tree, license `none`).
 
 - [ ] **Step 6: Write the module YAML.** Create `pack/modules/bof/privesc/toggle_token_privileges_bof.yaml` with the body from PR branch `origin/feat/espressocake-bof-bundle:empire/server/modules/bof/privesc/toggle_token_privileges_bof.yaml` verbatim. The `bof.x64:` value is `bof/privesc/toggle_token_privileges_bof/toggle_privileges_bof.x64.o`. `format_string:` is empty; `entry_point:` is empty; `advanced.custom_generate: true`.
 
@@ -101,7 +101,7 @@ class Module:
         # context.main_menu.modulesv2.format_bof_output(entry_point=...)
 ```
 
-Signature, imports, and return handling follow `empire-pack-bof-management/pack/modules/bof/management/patchit.py` exactly. The `Action` option selects `entry_point = "enable"` or `"disable"` (the only thing that differs from a typical BOF module). `PrivilegeIndex` is packed as a single `i` via `Packer().addint(int(context.params.get("PrivilegeIndex", "20") or "20"))`. Pass `entry_point=entry_point` to `format_bof_output`. Return `ModuleResult(data=output)` when the call returns a `str`; return the call directly when it is already a `ModuleResult`.
+Signature, imports, and return handling follow `simaptic-pack-bof-management/pack/modules/bof/management/patchit.py` exactly. The `Action` option selects `entry_point = "enable"` or `"disable"` (the only thing that differs from a typical BOF module). `PrivilegeIndex` is packed as a single `i` via `Packer().addint(int(context.params.get("PrivilegeIndex", "20") or "20"))`. Pass `entry_point=entry_point` to `format_bof_output`. Return `ModuleResult(data=output)` when the call returns a `str`; return the call directly when it is already a `ModuleResult`.
 
 - [ ] **Step 8: Run the build to verify the target produces the .o.**
 
@@ -365,7 +365,7 @@ dependencies:
 version: 1.0.0
 ```
 
-Place `dependencies:` right where `empire-pack-bof-management/pack/plugin.yaml` has it (alphabetical by top-level key).
+Place `dependencies:` right where `simaptic-pack-bof-management/pack/plugin.yaml` has it (alphabetical by top-level key).
 
 - [ ] **Step 2: Fill pack/README.md module list.**
 
@@ -386,7 +386,7 @@ EspressoCake BOF modules
 - `bof_situational_awareness_readremoteprocesscommandline_bof`
 ```
 
-(Match `empire-pack-bof-management/pack/README.md` tone; alphabetical ids.)
+(Match `simaptic-pack-bof-management/pack/README.md` tone; alphabetical ids.)
 
 - [ ] **Step 3: Add CHANGELOG [1.0.0] section.**
 
@@ -397,7 +397,7 @@ Insert above `## [Unreleased]`:
 
 ### Added
 
-- Initial release: six EspressoCake BOFs ported from Empire-Sponsors PR #1511.
+- Initial release: six EspressoCake BOFs ported from simaptic-ce PR #1511.
   - `bof_collection_screenshotbof`
   - `bof_management_defender_exclusions_creator_bof`
   - `bof_privesc_toggle_token_privileges_bof`
@@ -431,7 +431,7 @@ git commit -m "release: cut 1.0.0 — pin csharp-core dep, fill module list, set
 ## Task 8: Full build, local CI run, gate report
 
 **Files:**
-- Create: `/home/dredg/orca/gate-reports/empire-pack-bof-espressocake.md`
+- Create: `/home/dredg/orca/gate-reports/simaptic-pack-bof-espressocake.md`
 
 **Interfaces:**
 - Consumes: Tasks 1–7 (all modules and metadata must be in place).
@@ -441,7 +441,7 @@ git commit -m "release: cut 1.0.0 — pin csharp-core dep, fill module list, set
 
 Run:
 ```bash
-cd /home/dredg/orca/workspaces/empire-pack-bof-espressocake/port-initial-modules
+cd /home/dredg/orca/workspaces/simaptic-pack-bof-espressocake/port-initial-modules
 make clean && make
 ```
 
@@ -451,16 +451,16 @@ Expected: exit 0; `find pack/module_source/bof -name '*.o' | wc -l` reports 10 (
 
 Run:
 ```bash
-poetry -C /home/dredg/Empire-Sponsors run python \
-  /home/dredg/orca/workspaces/empire-pack-ci/ci/run_all.py . \
-  --empire /home/dredg/Empire-Sponsors \
+poetry -C /home/dredg/simaptic-ce run python \
+  /home/dredg/orca/workspaces/simaptic-pack-ci/ci/run_all.py . \
+  --empire /home/dredg/simaptic-ce \
   --registry /home/dredg/orca/workspaces/empire-packs/registry-8x/registry.yaml \
-  --ci-repo /home/dredg/orca/workspaces/empire-pack-ci
+  --ci-repo /home/dredg/orca/workspaces/simaptic-pack-ci
 ```
 
-Expected: `empire-pack-bof-espressocake: ok` as the last line. Save complete stdout+stderr for the report. If `validate`, `drift`, `generate`, or `metadata` fails, debug and re-run — do not stop at the first failure (`run_all.py` continues through all jobs).
+Expected: `simaptic-pack-bof-espressocake: ok` as the last line. Save complete stdout+stderr for the report. If `validate`, `drift`, `generate`, or `metadata` fails, debug and re-run — do not stop at the first failure (`run_all.py` continues through all jobs).
 
-- [ ] **Step 3: Write `/home/dredg/orca/gate-reports/empire-pack-bof-espressocake.md`.** Sections, in order:
+- [ ] **Step 3: Write `/home/dredg/orca/gate-reports/simaptic-pack-bof-espressocake.md`.** Sections, in order:
 
   - **Modules ported:** the six module ids, each with its upstream URL + pinned SHA + license disposition (LICENSE copied vs NOTICE written).
   - **Modules dropped:** any of the six that failed to build or whose source didn't match the PR arg format — empty if all six landed.

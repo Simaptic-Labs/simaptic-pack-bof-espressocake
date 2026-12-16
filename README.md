@@ -1,4 +1,4 @@
-# empire-pack-bof-espressocake
+# simaptic-pack-bof-espressocake
 
 EspressoCake BOF modules
 

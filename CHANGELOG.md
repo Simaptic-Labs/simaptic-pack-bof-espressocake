@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `empire-pack-bof-espressocake` are documented here, in the
+All notable changes to `simaptic-pack-bof-espressocake` are documented here, in the
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Versions follow
 [semver](https://semver.org): patch for a module fix, minor for a new module or
 option, major for a removed or renamed module or a removed option.
@@ -11,7 +11,7 @@ option, major for a removed or renamed module or a removed option.
 
 ### Added
 
-- Initial release: six EspressoCake BOFs, ported from Empire-Sponsors PR #1511
+- Initial release: six EspressoCake BOFs, ported from simaptic-ce PR #1511
   (which never merged into Empire core on v8 because core no longer ships
   modules).
   - `bof_collection_screenshotbof`
