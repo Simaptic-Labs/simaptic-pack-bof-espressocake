@@ -7,6 +7,14 @@ option, major for a removed or renamed module or a removed option.
 
 ## [Unreleased]
 
+## [1.0.1]
+
+### Fixed
+
+- Rename `empire` imports to `simaptic` in all four module `.py` files so the
+  pack loads under Simaptic CE.
+- Rename `agent_language` to `beacon_language` to match the Simaptic CE API.
+
 ## [1.0.0]
 
 ### Added
